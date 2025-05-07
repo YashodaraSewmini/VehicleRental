@@ -3,7 +3,7 @@ import java.time.LocalDate;
 
 public class Rental {
     private String rentalId;
-    private String vehicleId;
+    private Vehicle vehicle; // Changed from String vehicleId to Vehicle object
     private String userId;
     private LocalDate startDate;
     private LocalDate endDate;
@@ -11,10 +11,10 @@ public class Rental {
     private boolean isActive;
 
     // Constructor, getters, and setters
-    public Rental(String rentalId, String vehicleId, String userId, LocalDate startDate,
+    public Rental(String rentalId, Vehicle vehicle, String userId, LocalDate startDate,
                   LocalDate endDate, double totalCost) {
         this.rentalId = rentalId;
-        this.vehicleId = vehicleId;
+        this.vehicle = vehicle; // Now takes a Vehicle object
         this.userId = userId;
         this.startDate = startDate;
         this.endDate = endDate;
@@ -62,12 +62,12 @@ public class Rental {
         this.userId = userId;
     }
 
-    public String getVehicleId() {
-        return vehicleId;
+    public Vehicle getVehicle() {
+        return vehicle;
     }
 
-    public void setVehicleId(String vehicleId) {
-        this.vehicleId = vehicleId;
+    public void setVehicle(Vehicle vehicle) {
+        this.vehicle = vehicle;
     }
 
     public String getRentalId() {

@@ -28,7 +28,7 @@
                     <tbody>
                     <c:forEach var="rental" items="${rentals}">
                         <tr>
-                            <td>${rental.id}</td>
+                            <td>${rental.rentalId}</td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <img src="https://via.placeholder.com/50?text=${rental.vehicle.make.substring(0,1)}${rental.vehicle.model.substring(0,1)}"
@@ -42,13 +42,13 @@
                             </td>
                             <td>
                                     ${rental.startDate} to ${rental.endDate}<br>
-                                <small class="text-muted">${rental.days} days</small>
+<%--                                <small class="text-muted">${rental.days} days</small>--%>
                             </td>
                             <td>
                                 <span class="badge bg-success">Active</span>
                             </td>
                             <td>
-                                <a href="/rentals/details?id=${rental.id}" class="btn btn-sm btn-outline-primary me-1">
+                                <a href="/rentals/details?id=${rental.rentalId}" class="btn btn-sm btn-outline-primary me-1">
                                     Details
                                 </a>
                                 <button class="btn btn-sm btn-outline-danger">

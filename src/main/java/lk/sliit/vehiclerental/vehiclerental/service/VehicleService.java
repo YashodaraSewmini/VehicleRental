@@ -57,7 +57,7 @@ public class VehicleService {
         }
     }
 
-    private void saveVehiclesToFile() {
+    public void saveVehiclesToFile() {
         try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_PATH))) {
             for (Vehicle vehicle : vehicles) {
                 String line = vehicle.getType() + "," +

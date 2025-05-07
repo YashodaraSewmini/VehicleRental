@@ -15,11 +15,11 @@
 
             <div class="confirmation-details card border-0 shadow-sm mb-4">
                 <div class="card-body">
-                    <h5 class="card-title">Rental #${rental.id}</h5>
+                    <h5 class="card-title">Rental #${rental.rentalId}</h5>
                     <hr>
                     <p><strong>Vehicle:</strong> ${vehicle.make} ${vehicle.model}</p>
                     <p><strong>Dates:</strong> ${rental.startDate} to ${rental.endDate}</p>
-                    <p><strong>Total Cost:</strong> $${rental.totalCost}</p>
+                    <p><strong>Total Cost:</strong> LKR${rental.totalCost}</p>
                 </div>
             </div>
 

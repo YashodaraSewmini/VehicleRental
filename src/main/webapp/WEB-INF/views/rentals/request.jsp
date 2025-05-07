@@ -16,7 +16,7 @@
 
                         <div class="mb-4">
                             <h4>${vehicle.make} ${vehicle.model} (${vehicle.year})</h4>
-                            <p class="text-muted">Daily Rate: $${vehicle.dailyRate}/day</p>
+                            <p class="text-muted">Daily Rate: LKR${vehicle.dailyRate}/day</p>
                         </div>
 
                         <div class="row mb-3">
@@ -36,7 +36,7 @@
                         <div class="mb-3">
                             <label class="form-label">Estimated Total</label>
                             <div class="total-display bg-light p-3 rounded">
-                                <h5 id="totalAmount">$0.00</h5>
+                                <h5 id="totalAmount">LKR0.00</h5>
                                 <small class="text-muted" id="daysCount">0 days</small>
                             </div>
                         </div>
@@ -68,7 +68,7 @@
                 const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
                 daysCount.textContent = diffDays + (diffDays === 1 ? ' day' : ' days');
-                totalAmount.textContent = '$' + (diffDays * dailyRate).toFixed(2);
+                totalAmount.textContent = 'LKR' + (diffDays * dailyRate).toFixed(2);
             }
         }
 
