@@ -1,4 +1,4 @@
-package models;
+package lk.sliit.vehiclerental.vehiclerental;
 
 public class User {
     protected String id;
