@@ -47,10 +47,10 @@ public class VehicleServlet extends HttpServlet {
 
         Vehicle vehicle;
         if ("Car".equals(type)) {
-            int doors = Integer.parseInt(request.getParameter("doors"));
+            int seats = Integer.parseInt(request.getParameter("seats"));
             vehicle = new Car(
                     "V" + System.currentTimeMillis(),
-                    make, model, year, dailyRate, doors
+                    make, model, year, dailyRate, seats
             );
         } else {
             // Handle other vehicle types

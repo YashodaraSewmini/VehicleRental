@@ -1,14 +1,14 @@
 package lk.sliit.vehiclerental.vehiclerental.model;
 
 public class Car extends Vehicle {
-    private int doors;
+    private int seats;
 
-    public Car(String id, String make, String model, int year, double dailyRate, int doors) {
+    public Car(String id, String make, String model, int year, double dailyRate, int seats) {
         super(id, make, model, year, dailyRate);
-        this.doors = doors;
+        this.seats = seats;
     }
 
     @Override
     public String getType() { return "Car"; }
-    public int getDoors() { return doors; }
+    public int getSeats() { return seats; }
 }

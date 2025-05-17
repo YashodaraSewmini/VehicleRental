@@ -68,7 +68,7 @@ public class VehicleService {
                         vehicle.getDailyRate() + ",";
 
                 if (vehicle instanceof Car) {
-                    line += ((Car) vehicle).getDoors() + ",";
+                    line += ((Car) vehicle).getSeats() + ",";
                 }
 
                 line += vehicle.isAvailable();

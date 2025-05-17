@@ -2,6 +2,7 @@ package lk.sliit.vehiclerental.vehiclerental.service;
 
 import lk.sliit.vehiclerental.vehiclerental.model.Rental;
 import lk.sliit.vehiclerental.vehiclerental.model.Vehicle;
+
 import java.io.*;
 import java.time.LocalDate;
 import java.util.LinkedList;
@@ -11,34 +12,36 @@ import java.util.stream.Collectors;
 
 public class RentalService {
     private static final String FILE_PATH = "rentals.txt";
-    private LinkedList<Rental> activeRentals = new LinkedList<>();
-    private final VehicleService vehicleService; // Dependency on VehicleService
+    private final LinkedList<Rental> activeRentals = new LinkedList<>();
+    private final VehicleService vehicleService;
 
     public RentalService(VehicleService vehicleService) {
         this.vehicleService = vehicleService;
         loadRentalsFromFile();
     }
 
-    public String createRental(String vehicleId, String userId, LocalDate startDate,
-                               LocalDate endDate) {
+    public String createRental(String vehicleId, String userId, LocalDate startDate, LocalDate endDate) {
         Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
-        if (vehicle == null) {
-            System.err.println("Error: Vehicle with ID " + vehicleId + " not found.");
-            return null; // Or throw an exception
+        if (vehicle == null || !vehicle.isAvailable()) {
+            return null;
         }
 
         String rentalId = UUID.randomUUID().toString();
         long days = startDate.until(endDate).getDays();
-        double totalCost = days * vehicle.getDailyRate(); // Use dailyRate from Vehicle
+        double totalCost = days * vehicle.getDailyRate();
 
         Rental rental = new Rental(rentalId, vehicle, userId, startDate, endDate, totalCost);
+        rental.setActive(true);
+
         activeRentals.add(rental);
         saveRentalsToFile();
         return rentalId;
     }
 
     public List<Rental> getActiveRentals() {
-        return activeRentals;
+        return activeRentals.stream()
+                .filter(Rental::isActive)
+                .collect(Collectors.toList());
     }
 
     public Rental getRentalById(String rentalId) {
@@ -50,12 +53,40 @@ public class RentalService {
 
     public void endRental(String rentalId) {
         Rental rental = getRentalById(rentalId);
-        if (rental != null) {
+        if (rental != null && rental.isActive()) {
             rental.setActive(false);
-            rental.getVehicle().setAvailable(true); // Mark vehicle as available
+            rental.getVehicle().setAvailable(true);
             saveRentalsToFile();
-            vehicleService.saveVehiclesToFile(); // Update vehicle availability in file
+            vehicleService.saveVehiclesToFile();
         }
+    }
+
+    public boolean editRental(String rentalId, LocalDate newStartDate, LocalDate newEndDate) {
+        Rental rental = getRentalById(rentalId);
+        if (rental != null && rental.isActive()) {
+            long days = newStartDate.until(newEndDate).getDays();
+            double newTotalCost = days * rental.getVehicle().getDailyRate();
+
+            rental.setStartDate(newStartDate);
+            rental.setEndDate(newEndDate);
+            rental.setTotalCost(newTotalCost);
+
+            saveRentalsToFile();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean deleteRental(String rentalId) {
+        Rental rental = getRentalById(rentalId);
+        if (rental != null) {
+            activeRentals.remove(rental);
+            rental.getVehicle().setAvailable(true);
+            saveRentalsToFile();
+            vehicleService.saveVehiclesToFile();
+            return true;
+        }
+        return false;
     }
 
     private void loadRentalsFromFile() {
@@ -76,16 +107,17 @@ public class RentalService {
                     if (vehicle != null) {
                         Rental rental = new Rental(rentalId, vehicle, userId, startDate, endDate, totalCost);
                         rental.setActive(isActive);
-                        if (rental.isActive()) {
-                            activeRentals.add(rental);
+                        activeRentals.add(rental);
+                        if (!isActive) {
+                            vehicle.setAvailable(true);
+                        } else {
+                            vehicle.setAvailable(false);
                         }
-                    } else {
-                        System.err.println("Warning: Rental with ID " + rentalId + " refers to a non-existent vehicle with ID " + vehicleId + ". This rental will be skipped.");
                     }
                 }
             }
         } catch (IOException e) {
-            System.out.println("No existing rental data found. Starting with empty list.");
+            System.out.println("No existing rentals found. Starting fresh.");
         }
     }
 
@@ -94,7 +126,7 @@ public class RentalService {
             for (Rental rental : activeRentals) {
                 writer.println(String.join(",",
                         rental.getRentalId(),
-                        rental.getVehicle().getId(), // Save Vehicle ID, not the object
+                        rental.getVehicle().getId(),
                         rental.getUserId(),
                         rental.getStartDate().toString(),
                         rental.getEndDate().toString(),
@@ -107,7 +139,6 @@ public class RentalService {
         }
     }
 
-    // Optional: Method to get rentals for a specific vehicle
     public List<Rental> getRentalsByVehicleId(String vehicleId) {
         return activeRentals.stream()
                 .filter(rental -> rental.getVehicle().getId().equals(vehicleId))

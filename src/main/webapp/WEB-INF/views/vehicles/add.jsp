@@ -37,8 +37,8 @@
 
     <div id="carFields" class="vehicle-type-fields">
       <div class="mb-3">
-        <label class="form-label">Number of Doors</label>
-        <input type="number" name="doors" class="form-control">
+        <label class="form-label">Number of seats</label>
+        <input type="number" name="seats" class="form-control">
       </div>
     </div>
 

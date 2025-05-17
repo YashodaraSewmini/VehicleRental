@@ -48,12 +48,9 @@
                                 <span class="badge bg-success">Active</span>
                             </td>
                             <td>
-                                <a href="/rentals/details?id=${rental.rentalId}" class="btn btn-sm btn-outline-primary me-1">
-                                    Details
-                                </a>
-                                <button class="btn btn-sm btn-outline-danger">
-                                    Cancel
-                                </button>
+                                <a href="/rentals/edit?id=${rental.rentalId}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                <a href="/rentals/delete?id=${rental.rentalId}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?');">Delete</a>
+
                             </td>
                         </tr>
                     </c:forEach>

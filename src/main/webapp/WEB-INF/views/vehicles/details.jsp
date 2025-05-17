@@ -46,8 +46,8 @@
 
         <c:if test="${vehicle.getClass().simpleName == 'Car'}">
           <div class="spec-item">
-            <span class="spec-label">Doors:</span>
-            <span class="spec-value">${vehicle.doors}</span>
+            <span class="spec-label">seats:</span>
+            <span class="spec-value">${vehicle.seats}</span>
           </div>
           <div class="spec-item">
             <span class="spec-label">Type:</span>
