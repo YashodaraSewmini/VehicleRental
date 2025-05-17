@@ -4,7 +4,6 @@ import lk.sliit.vehiclerental.vehiclerental.model.Rental;
 import lk.sliit.vehiclerental.vehiclerental.model.Vehicle;
 import lk.sliit.vehiclerental.vehiclerental.service.RentalService;
 import lk.sliit.vehiclerental.vehiclerental.service.VehicleService;
-
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
@@ -28,6 +27,7 @@ public class RentalServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String action = request.getPathInfo();
+
         if (action == null || action.equals("/")) {
             action = "/dashboard";
         }
@@ -62,27 +62,25 @@ public class RentalServlet extends HttpServlet {
         String action = request.getPathInfo();
 
         if ("/edit".equals(action)) {
-            processEditRental(request, response);
-            return;
-        }
-
-        // Handle rental creation
-        String vehicleId = request.getParameter("vehicleId");
-        String userId = (String) request.getSession().getAttribute("userId");
-        LocalDate startDate = LocalDate.parse(request.getParameter("startDate"));
-        LocalDate endDate = LocalDate.parse(request.getParameter("endDate"));
-
-        String rentalId = rentalService.createRental(vehicleId, userId, startDate, endDate);
-
-        if (rentalId != null) {
-            Vehicle rentedVehicle = vehicleService.getVehicleById(vehicleId);
-            if (rentedVehicle != null) {
-                rentedVehicle.setAvailable(false);
-                vehicleService.saveVehiclesToFile();
-            }
-            response.sendRedirect(request.getContextPath() + "/rentals/confirmation?id=" + rentalId);
+            handleEdit(request, response);
         } else {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Failed to create rental.");
+            String vehicleId = request.getParameter("vehicleId");
+            String userId = (String) request.getSession().getAttribute("userId");
+            LocalDate startDate = LocalDate.parse(request.getParameter("startDate"));
+            LocalDate endDate = LocalDate.parse(request.getParameter("endDate"));
+
+            String rentalId = rentalService.createRental(vehicleId, userId, startDate, endDate);
+
+            if (rentalId != null) {
+                Vehicle rentedVehicle = vehicleService.getVehicleById(vehicleId);
+                if (rentedVehicle != null) {
+                    rentedVehicle.setAvailable(false);
+                    vehicleService.saveVehiclesToFile();
+                }
+                response.sendRedirect(request.getContextPath() + "/rentals/confirmation?id=" + rentalId);
+            } else {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Failed to create rental. Vehicle not found?");
+            }
         }
     }
 
@@ -100,10 +98,10 @@ public class RentalServlet extends HttpServlet {
 
     private void showActiveRentals(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String userId = (String) request.getSession().getAttribute("userId");
         List<Rental> rentals = rentalService.getActiveRentals();
         request.setAttribute("rentals", rentals);
-        request.getRequestDispatcher("/WEB-INF/views/rentals/dashboard.jsp").forward(request, response);
+        RequestDispatcher dispatcher = request.getRequestDispatcher("/WEB-INF/views/rentals/dashboard.jsp");
+        dispatcher.forward(request, response);
     }
 
     private void showConfirmationPage(HttpServletRequest request, HttpServletResponse response)
@@ -135,32 +133,30 @@ public class RentalServlet extends HttpServlet {
             request.setAttribute("vehicle", rental.getVehicle());
             request.getRequestDispatcher("/WEB-INF/views/rentals/edit.jsp").forward(request, response);
         } else {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Rental not found.");
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Rental not found with ID: " + rentalId);
         }
     }
 
-    private void processEditRental(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
+    private void handleEdit(HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
         String rentalId = request.getParameter("id");
         LocalDate newStartDate = LocalDate.parse(request.getParameter("startDate"));
         LocalDate newEndDate = LocalDate.parse(request.getParameter("endDate"));
 
         boolean success = rentalService.editRental(rentalId, newStartDate, newEndDate);
+
         if (success) {
-            response.sendRedirect(request.getContextPath() + "/rentals/dashboard");
+            response.sendRedirect(request.getContextPath() + "/rentals/confirmation?id=" + rentalId);
         } else {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Failed to update rental.");
+            request.setAttribute("error", "Failed to update rental.");
+            request.getRequestDispatcher("/WEB-INF/views/rentals/edit.jsp").forward(request, response);
         }
     }
 
     private void deleteRental(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         String rentalId = request.getParameter("id");
-        boolean deleted = rentalService.deleteRental(rentalId);
-        if (deleted) {
-            response.sendRedirect(request.getContextPath() + "/rentals/dashboard");
-        } else {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Rental not found for deletion.");
-        }
+        rentalService.endRental(rentalId); // Just ends the rental (soft delete)
+        response.sendRedirect(request.getContextPath() + "/rentals/dashboard");
     }
 }
