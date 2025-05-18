@@ -1,4 +1,3 @@
-// RentalServlet.java
 package lk.sliit.vehiclerental.vehiclerental.servlet;
 
 import lk.sliit.vehiclerental.vehiclerental.model.Rental;
@@ -93,9 +92,14 @@ public class RentalServlet extends HttpServlet {
         }
     }
 
+    // ✅ Modified method with sorting
     private void showActiveRentals(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String userId = (String) request.getSession().getAttribute("userId");
+
+        // Sort rentals by start date before displaying
+        rentalService.selectionSortRentalsByStartDate();
+
         List<Rental> rentals = rentalService.getActiveRentals();
         request.setAttribute("rentals", rentals);
         request.getRequestDispatcher("/WEB-INF/views/rentals/dashboard.jsp").forward(request, response);

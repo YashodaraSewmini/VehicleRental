@@ -1,8 +1,8 @@
-// RentalService.java
 package lk.sliit.vehiclerental.vehiclerental.service;
 
 import lk.sliit.vehiclerental.vehiclerental.model.Rental;
 import lk.sliit.vehiclerental.vehiclerental.model.Vehicle;
+
 import java.io.*;
 import java.time.LocalDate;
 import java.util.LinkedList;
@@ -38,6 +38,7 @@ public class RentalService {
     }
 
     public List<Rental> getActiveRentals() {
+        // Optional: call selectionSortRentalsByStartDate() here if you always want sorted results
         return activeRentals;
     }
 
@@ -136,4 +137,23 @@ public class RentalService {
                 .filter(rental -> rental.getVehicle().getId().equals(vehicleId))
                 .collect(Collectors.toList());
     }
+
+    // 🔽🔽🔽 SELECTION SORT FUNCTION ADDED BELOW 🔽🔽🔽
+
+    public void selectionSortRentalsByStartDate() {
+        for (int i = 0; i < activeRentals.size() - 1; i++) {
+            int minIndex = i;
+            for (int j = i + 1; j < activeRentals.size(); j++) {
+                if (activeRentals.get(j).getStartDate().isBefore(activeRentals.get(minIndex).getStartDate())) {
+                    minIndex = j;
+                }
+            }
+            // Swap rentals
+            Rental temp = activeRentals.get(i);
+            activeRentals.set(i, activeRentals.get(minIndex));
+            activeRentals.set(minIndex, temp);
+        }
+    }
+
+    // You can call `selectionSortRentalsByStartDate()` before displaying rentals to users if needed
 }

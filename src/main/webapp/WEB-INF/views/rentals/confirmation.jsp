@@ -1,34 +1,33 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <jsp:include page="../../../header.jsp" />
 
-<div class="container confirmation-container">
+<div class="container confirmation-container py-5" style="background-color: #f8f9fa;">
     <div class="row justify-content-center">
-        <div class="col-md-6 text-center">
-            <div class="confirmation-icon mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#4a6baf" viewBox="0 0 16 16">
-                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                </svg>
+        <div class="col-lg-8 col-xl-6 text-center">
+            <div class="confirmation-icon mb-4 animate-pop">
+                <span class="check-icon">&#10004;</span>
             </div>
 
-            <h1 class="mb-3">Rental Confirmed!</h1>
-            <p class="lead mb-4">Your booking has been successfully processed.</p>
+            <h1 class="mb-3 fw-bold text-primary">Rental Updated!</h1>
+            <p class="lead text-muted mb-4">Your rental details have been successfully updated.</p>
 
-            <div class="confirmation-details card border-0 shadow-sm mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">Rental #${rental.rentalId}</h5>
+            <div class="confirmation-details card shadow-sm border-0 rounded-4 mb-4 px-4 py-3 bg-white border-start border-4 border-primary">
+                <div class="card-body text-start">
+                    <h5 class="card-title mb-3">Rental #${rental.rentalId}</h5>
                     <hr>
                     <p><strong>Vehicle:</strong> ${vehicle.make} ${vehicle.model}</p>
                     <p><strong>Dates:</strong> ${rental.startDate} to ${rental.endDate}</p>
-                    <p><strong>Total Cost:</strong> LKR${rental.totalCost}</p>
+                    <p><strong>Total Cost:</strong> <span class="text-primary fw-semibold">LKR ${rental.totalCost}</span></p>
                 </div>
             </div>
 
-            <div class="d-grid gap-2 col-md-8 mx-auto">
-                <a href="/rentals/dashboard" class="btn btn-primary">
+            <div class="d-grid gap-3 col-md-10 col-lg-8 mx-auto">
+                <a href="${pageContext.request.contextPath}/rentals/dashboard" class="btn btn-primary btn-lg rounded-pill">
                     View My Rentals
                 </a>
-                <a href="/vehicles" class="btn btn-outline-secondary">
-                    Browse More Vehicles
+                <a href="${pageContext.request.contextPath}/vehicles" class="btn btn-outline-primary btn-lg rounded-pill">
+                    Browse Vehicles
                 </a>
             </div>
         </div>
@@ -36,12 +35,24 @@
 </div>
 
 <style>
-    .confirmation-container {
-        padding: 4rem 0;
+    .confirmation-container { padding: 5rem 1rem; }
+    .confirmation-icon {
+        width: 120px;
+        height: 120px;
+        border: 4px solid #0d6efd;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem auto;
+        background-color: #ffffff;
     }
-    .confirmation-details {
-        background: #f8f9fa;
-        border-left: 4px solid #4a6baf;
+    .check-icon { font-size: 64px; color: #0d6efd; }
+    .animate-pop { animation: pop 0.5s ease-out; }
+    @keyframes pop {
+        0% { transform: scale(0.5); opacity: 0; }
+        80% { transform: scale(1.1); opacity: 1; }
+        100% { transform: scale(1); }
     }
 </style>
 

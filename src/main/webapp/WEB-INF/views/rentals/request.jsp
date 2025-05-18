@@ -2,48 +2,48 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <jsp:include page="../../../header.jsp" />
 
-<div class="container rental-container">
-    <div class="row">
-        <div class="col-md-8 mx-auto">
-            <div class="card rental-card">
-                <div class="card-header bg-primary text-white">
-                    <h3 class="mb-0">Rental Request</h3>
+<div class="container rental-container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card rental-card rounded-4 shadow-sm border-0">
+                <div class="card-header bg-primary text-white rounded-top-4">
+                    <h3 class="mb-0 fw-semibold">Rental Request</h3>
                 </div>
-                <div class="card-body">
+                <div class="card-body px-4 py-4">
                     <form action="${pageContext.request.contextPath}/rentals" method="post">
                         <input type="hidden" name="vehicleId" value="${vehicle.id}">
                         <input type="hidden" name="dailyRate" value="${vehicle.dailyRate}">
 
                         <div class="mb-4">
-                            <h4>${vehicle.make} ${vehicle.model} (${vehicle.year})</h4>
-                            <p class="text-muted">Daily Rate: LKR${vehicle.dailyRate}/day</p>
+                            <h4 class="fw-bold">${vehicle.make} ${vehicle.model} (${vehicle.year})</h4>
+                            <p class="text-muted">Daily Rate: <span class="text-primary fw-medium">LKR${vehicle.dailyRate}/day</span></p>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="startDate" class="form-label">Start Date</label>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label for="startDate" class="form-label fw-medium">Start Date</label>
                                 <input type="date" id="startDate" name="startDate"
-                                       class="form-control" required
+                                       class="form-control rounded-3" required
                                        min="${java.time.LocalDate.now()}">
                             </div>
                             <div class="col-md-6">
-                                <label for="endDate" class="form-label">End Date</label>
+                                <label for="endDate" class="form-label fw-medium">End Date</label>
                                 <input type="date" id="endDate" name="endDate"
-                                       class="form-control" required>
+                                       class="form-control rounded-3" required>
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Estimated Total</label>
-                            <div class="total-display bg-light p-3 rounded">
-                                <h5 id="totalAmount">LKR0.00</h5>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Estimated Total</label>
+                            <div class="total-display bg-light p-3 rounded-3 border-start border-4 border-primary">
+                                <h5 id="totalAmount" class="mb-1 text-primary fw-bold">LKR0.00</h5>
                                 <small class="text-muted" id="daysCount">0 days</small>
                             </div>
                         </div>
 
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <a href="/vehicles" class="btn btn-secondary me-md-2">Cancel</a>
-                            <button type="submit" class="btn btn-primary">Confirm Rental</button>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="/vehicles" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Confirm Rental</button>
                         </div>
                     </form>
                 </div>
@@ -79,14 +79,15 @@
 
 <style>
     .rental-container {
-        padding: 2rem 0;
+        background-color: #f8f9fa;
     }
+
     .rental-card {
-        border: none;
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        background-color: #ffffff;
     }
+
     .total-display {
-        border-left: 4px solid #4a6baf;
+        font-size: 1.1rem;
     }
 </style>
 
