@@ -36,11 +36,9 @@
         </div>
         <% } else { %>
         <div class="user-info">
-            <p>Hello, <%= user.getName() %> (<%= user instanceof com.example.vehicle_booking_system.Driver ? "Driver" : "Passenger" %>)</p>
+            <p>Hello, <%= user.getName() %> (<%= user instanceof lk.sliit.vehiclerental.vehiclerental.vehicleOwner ? "vehicleOwner" :
+                    "Passenger" %>)</p>
             <a href="profile.jsp" class="btn">My Profile</a>
-            <div class="profile-image">
-                <img src="images/photo.jpg" alt="Profile Picture">
-            </div>
         </div>
         <% } %>
     </div>
