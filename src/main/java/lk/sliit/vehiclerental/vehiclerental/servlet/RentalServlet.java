@@ -92,14 +92,9 @@ public class RentalServlet extends HttpServlet {
         }
     }
 
-    // ✅ Modified method with sorting
     private void showActiveRentals(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String userId = (String) request.getSession().getAttribute("userId");
-
-        // Sort rentals by start date before displaying
-        rentalService.selectionSortRentalsByStartDate();
-
         List<Rental> rentals = rentalService.getActiveRentals();
         request.setAttribute("rentals", rentals);
         request.getRequestDispatcher("/WEB-INF/views/rentals/dashboard.jsp").forward(request, response);
@@ -112,6 +107,8 @@ public class RentalServlet extends HttpServlet {
         if (rental != null) {
             request.setAttribute("rental", rental);
             request.setAttribute("vehicle", rental.getVehicle());
+            String isEdit = request.getParameter("edit");
+            request.setAttribute("edited", "true".equals(isEdit));
             request.getRequestDispatcher("/WEB-INF/views/rentals/confirmation.jsp").forward(request, response);
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND, "Rental not found.");
@@ -138,7 +135,7 @@ public class RentalServlet extends HttpServlet {
         LocalDate newEndDate = LocalDate.parse(request.getParameter("endDate"));
 
         if (rentalService.editRental(rentalId, newStartDate, newEndDate)) {
-            response.sendRedirect(request.getContextPath() + "/rentals/dashboard");
+            response.sendRedirect(request.getContextPath() + "/rentals/confirmation?id=" + rentalId + "&edit=true");
         } else {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Failed to update rental.");
         }
