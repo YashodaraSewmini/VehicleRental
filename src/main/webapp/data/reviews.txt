@@ -1,0 +1,4 @@
+VR001|XYZ123|U001|John Smith|4|Great vehicle! Smooth drive and very clean interior.|2025-05-21|true|R001|true|VERIFIED
+PR001|XYZ123|U002|Alice Johnson|3|Good performance but the AC wasn't very effective.|2025-05-21|true|false|PUBLIC
+PR003|XYZ123|U001|Anonymous User|5|ttrgrsgadxbxz|2025-05-21|true|true|PUBLIC
+PR004|XYZ123|U001|Anonymous User|5|zfdshfdhgj|2025-05-21|true|false|PUBLIC
