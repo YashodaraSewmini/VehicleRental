@@ -9,131 +9,218 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.logging.Logger;
+import java.util.logging.Level;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class RentalService {
-    private static final String FILE_PATH = "rentals.txt";
-    private LinkedList<Rental> activeRentals = new LinkedList<>();
+    private static final Logger LOGGER = Logger.getLogger(RentalService.class.getName());
+    private final String dataDirectory;
+    private final String rentalsFilePath;
+    private LinkedList<Rental> allRentals = new LinkedList<>();
     private final VehicleService vehicleService;
 
     public RentalService(VehicleService vehicleService) {
         this.vehicleService = vehicleService;
+        this.dataDirectory = "C:\\Users\\raaha\\Documents\\GitHub\\VehicleRental\\data";
+        this.rentalsFilePath = "C:\\Users\\raaha\\Documents\\GitHub\\VehicleRental\\data\\rentals.txt";
+        createDataDirectoryIfNotExists();
         loadRentalsFromFile();
+        LOGGER.info("RentalService initialized with data directory: " + dataDirectory);
     }
 
-    public String createRental(String vehicleId, String userId, LocalDate startDate, LocalDate endDate) {
-        Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
-        if (vehicle == null) {
-            System.err.println("Error: Vehicle with ID " + vehicleId + " not found.");
+    private void createDataDirectoryIfNotExists() {
+        File dataDir = new File(dataDirectory);
+        if (!dataDir.exists()) {
+            if (!dataDir.mkdirs()) {
+                LOGGER.warning("Failed to create data directory at: " + dataDirectory);
+            } else {
+                LOGGER.info("Created data directory at: " + dataDirectory);
+            }
+        }
+    }
+
+    public synchronized String createRental(String vehicleId, String userId, LocalDate startDate, LocalDate endDate) {
+        try {
+            Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
+            if (vehicle == null) {
+                LOGGER.warning("Vehicle with ID " + vehicleId + " not found.");
+                return null;
+            }
+
+            if (!vehicle.isAvailable()) {
+                LOGGER.warning("Vehicle with ID " + vehicleId + " is not available.");
+                return null;
+            }
+
+            String rentalId = "R" + UUID.randomUUID().toString().substring(0, 8);
+            long days = startDate.until(endDate).getDays() + 1; // Include both start and end days
+            double totalCost = days * vehicle.getDailyRate();
+
+            Rental rental = new Rental(rentalId, vehicle, userId, startDate, endDate, totalCost);
+            allRentals.add(rental);
+            vehicle.setAvailable(false);
+            
+            // Save both rental and vehicle changes
+            saveRentalsToFile();
+            vehicleService.saveVehiclesToFile();
+            
+            LOGGER.info("Created new rental: " + rentalId + " for vehicle: " + vehicleId);
+            return rentalId;
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error creating rental", e);
             return null;
         }
-
-        String rentalId = UUID.randomUUID().toString();
-        long days = startDate.until(endDate).getDays();
-        double totalCost = days * vehicle.getDailyRate();
-
-        Rental rental = new Rental(rentalId, vehicle, userId, startDate, endDate, totalCost);
-        activeRentals.add(rental);
-        saveRentalsToFile();
-        return rentalId;
     }
 
     public List<Rental> getActiveRentals() {
-        return activeRentals;
+        return allRentals.stream()
+                .filter(Rental::isActive)
+                .collect(Collectors.toList());
+    }
+
+    public List<Rental> getAllRentals() {
+        return new LinkedList<>(allRentals);
     }
 
     public Rental getRentalById(String rentalId) {
-        return activeRentals.stream()
+        return allRentals.stream()
                 .filter(r -> r.getRentalId().equals(rentalId))
                 .findFirst()
                 .orElse(null);
     }
 
-    public void endRental(String rentalId) {
+    public void endRental(String rentalId) throws IOException {
         Rental rental = getRentalById(rentalId);
-        if (rental != null) {
-            rental.setActive(false);
-            rental.getVehicle().setAvailable(true);
-            saveRentalsToFile();
-            vehicleService.saveVehiclesToFile();
+        if (rental == null) {
+            throw new IllegalArgumentException("Rental not found");
         }
+        
+        // Remove the rental from the list
+        allRentals.removeIf(r -> r.getRentalId().equals(rentalId));
+        
+        // Save changes to file
+        saveRentalsToFile();
     }
 
     public boolean editRental(String rentalId, LocalDate newStartDate, LocalDate newEndDate) {
-        Rental rental = getRentalById(rentalId);
-        if (rental != null && rental.isActive()) {
-            long days = newStartDate.until(newEndDate).getDays();
-            double newTotalCost = days * rental.getVehicle().getDailyRate();
+        try {
+            Rental rental = getRentalById(rentalId);
+            if (rental != null && rental.isActive()) {
+                long days = newStartDate.until(newEndDate).getDays() + 1; // Fixed to include both days
+                double newTotalCost = days * rental.getVehicle().getDailyRate();
 
-            rental.setStartDate(newStartDate);
-            rental.setEndDate(newEndDate);
-            rental.setTotalCost(newTotalCost);
+                rental.setStartDate(newStartDate);
+                rental.setEndDate(newEndDate);
+                rental.setTotalCost(newTotalCost);
 
-            saveRentalsToFile();
-            return true;
+                saveRentalsToFile();
+                LOGGER.info("Updated rental: " + rentalId);
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error editing rental: " + rentalId, e);
+            return false;
         }
-        return false;
     }
 
     public void deleteRental(String rentalId) {
-        Rental rental = getRentalById(rentalId);
-        if (rental != null) {
-            activeRentals.remove(rental);
-            rental.getVehicle().setAvailable(true);
-            vehicleService.saveVehiclesToFile();
-            saveRentalsToFile();
+        try {
+            Rental rental = getRentalById(rentalId);
+            if (rental != null) {
+                allRentals.remove(rental);
+                rental.getVehicle().setAvailable(true);
+                vehicleService.saveVehiclesToFile();
+                saveRentalsToFile();
+                LOGGER.info("Deleted rental: " + rentalId);
+            }
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error deleting rental: " + rentalId, e);
         }
     }
 
     private void loadRentalsFromFile() {
-        try (BufferedReader reader = new BufferedReader(new FileReader(FILE_PATH))) {
+        File file = new File(rentalsFilePath);
+        if (!file.exists()) {
+            LOGGER.info("No existing rental data file found at: " + rentalsFilePath);
+            return;
+        }
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length == 7) {
-                    String rentalId = parts[0];
-                    String vehicleId = parts[1];
-                    String userId = parts[2];
-                    LocalDate startDate = LocalDate.parse(parts[3]);
-                    LocalDate endDate = LocalDate.parse(parts[4]);
-                    double totalCost = Double.parseDouble(parts[5]);
-                    boolean isActive = Boolean.parseBoolean(parts[6]);
+                try {
+                    String[] parts = line.split(",");
+                    if (parts.length == 7) {
+                        String rentalId = parts[0];
+                        String vehicleId = parts[1];
+                        String userId = parts[2];
+                        LocalDate startDate = LocalDate.parse(parts[3]);
+                        LocalDate endDate = LocalDate.parse(parts[4]);
+                        double totalCost = Double.parseDouble(parts[5]);
+                        boolean isActive = Boolean.parseBoolean(parts[6]);
 
-                    Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
-                    if (vehicle != null) {
-                        Rental rental = new Rental(rentalId, vehicle, userId, startDate, endDate, totalCost);
-                        rental.setActive(isActive);
-                        if (rental.isActive()) {
-                            activeRentals.add(rental);
+                        Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
+                        if (vehicle != null) {
+                            Rental rental = new Rental(rentalId, vehicle, userId, startDate, endDate, totalCost);
+                            rental.setActive(isActive);
+                            allRentals.add(rental);
+                            if (isActive) {
+                                vehicle.setAvailable(false);
+                            }
+                            LOGGER.info("Loaded rental: " + rentalId + " (Active: " + isActive + ")");
                         }
                     }
+                } catch (Exception e) {
+                    LOGGER.log(Level.WARNING, "Error parsing rental line: " + line, e);
                 }
             }
         } catch (IOException e) {
-            System.out.println("No existing rental data found. Starting with empty list.");
+            LOGGER.log(Level.SEVERE, "Error loading rentals from file: " + rentalsFilePath, e);
         }
     }
 
     private void saveRentalsToFile() {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_PATH))) {
-            for (Rental rental : activeRentals) {
-                writer.println(String.join(",",
-                        rental.getRentalId(),
-                        rental.getVehicle().getId(),
-                        rental.getUserId(),
-                        rental.getStartDate().toString(),
-                        rental.getEndDate().toString(),
-                        String.valueOf(rental.getTotalCost()),
-                        String.valueOf(rental.isActive())
-                ));
+        try {
+            File file = new File(rentalsFilePath);
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists()) {
+                if (!parent.mkdirs()) {
+                    LOGGER.warning("Failed to create parent directories for: " + rentalsFilePath);
+                    return;
+                }
+            }
+
+            try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+                for (Rental rental : allRentals) {
+                    writer.println(String.join(",",
+                            rental.getRentalId(),
+                            rental.getVehicle().getId(),
+                            rental.getUserId(),
+                            rental.getStartDate().toString(),
+                            rental.getEndDate().toString(),
+                            String.valueOf(rental.getTotalCost()),
+                            String.valueOf(rental.isActive())
+                    ));
+                }
+                LOGGER.info("Saved " + allRentals.size() + " rentals to: " + rentalsFilePath);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Error saving rentals to file: " + rentalsFilePath, e);
         }
     }
 
     public List<Rental> getRentalsByVehicleId(String vehicleId) {
-        return activeRentals.stream()
+        return allRentals.stream()
                 .filter(rental -> rental.getVehicle().getId().equals(vehicleId))
+                .collect(Collectors.toList());
+    }
+
+    public List<Rental> getRentalsByUserId(String userId) {
+        return allRentals.stream()
+                .filter(rental -> rental.getUserId().equals(userId))
                 .collect(Collectors.toList());
     }
 }
