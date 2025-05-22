@@ -29,7 +29,7 @@ public class LoginServlet extends HttpServlet {
             // Redirect based on user role
             switch (user.getRole().toLowerCase()) {
                 case "vehicleowner":
-                    response.sendRedirect("profile.jsp");
+                    response.sendRedirect("vehicleOwnerDashboard.jsp");
                     break;
                 case "passenger":
                     response.sendRedirect("userDashboard.jsp");
