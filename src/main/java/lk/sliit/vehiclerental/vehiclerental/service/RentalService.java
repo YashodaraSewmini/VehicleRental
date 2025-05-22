@@ -11,8 +11,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.logging.Logger;
 import java.util.logging.Level;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public class RentalService {
     private static final Logger LOGGER = Logger.getLogger(RentalService.class.getName());
@@ -55,21 +53,30 @@ public class RentalService {
             }
 
             String rentalId = "R" + UUID.randomUUID().toString().substring(0, 8);
-            long days = startDate.until(endDate).getDays() + 1; // Include both start and end days
+            long days = startDate.until(endDate).getDays() + 1;
             double totalCost = days * vehicle.getDailyRate();
 
             Rental rental = new Rental(rentalId, vehicle, userId, startDate, endDate, totalCost);
             allRentals.add(rental);
             vehicle.setAvailable(false);
-            
+
             // Save both rental and vehicle changes
-            saveRentalsToFile();
+            boolean rentalSaved = saveRentalsToFile();
             vehicleService.saveVehiclesToFile();
-            
+
+            if (!rentalSaved) {
+                // Rollback changes if saving fails
+                allRentals.remove(rental);
+                vehicle.setAvailable(true);
+                vehicleService.saveVehiclesToFile();
+                LOGGER.severe("Failed to save rental data. Rolled back changes.");
+                return null;
+            }
+
             LOGGER.info("Created new rental: " + rentalId + " for vehicle: " + vehicleId);
             return rentalId;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error creating rental", e);
+            LOGGER.log(Level.SEVERE, "Error creating rental for vehicle: " + vehicleId, e);
             return null;
         }
     }
@@ -96,11 +103,8 @@ public class RentalService {
         if (rental == null) {
             throw new IllegalArgumentException("Rental not found");
         }
-        
-        // Remove the rental from the list
+
         allRentals.removeIf(r -> r.getRentalId().equals(rentalId));
-        
-        // Save changes to file
         saveRentalsToFile();
     }
 
@@ -108,14 +112,18 @@ public class RentalService {
         try {
             Rental rental = getRentalById(rentalId);
             if (rental != null && rental.isActive()) {
-                long days = newStartDate.until(newEndDate).getDays() + 1; // Fixed to include both days
+                long days = newStartDate.until(newEndDate).getDays() + 1;
                 double newTotalCost = days * rental.getVehicle().getDailyRate();
 
                 rental.setStartDate(newStartDate);
                 rental.setEndDate(newEndDate);
                 rental.setTotalCost(newTotalCost);
 
-                saveRentalsToFile();
+                if (!saveRentalsToFile()) {
+                    LOGGER.severe("Failed to save updated rental: " + rentalId);
+                    return false;
+                }
+
                 LOGGER.info("Updated rental: " + rentalId);
                 return true;
             }
@@ -182,15 +190,21 @@ public class RentalService {
         }
     }
 
-    private void saveRentalsToFile() {
+    private boolean saveRentalsToFile() {
         try {
             File file = new File(rentalsFilePath);
             File parent = file.getParentFile();
             if (parent != null && !parent.exists()) {
                 if (!parent.mkdirs()) {
                     LOGGER.warning("Failed to create parent directories for: " + rentalsFilePath);
-                    return;
+                    return false;
                 }
+            }
+
+            // Check if file is writable
+            if (file.exists() && !file.canWrite()) {
+                LOGGER.severe("Cannot write to rentals file: " + rentalsFilePath);
+                return false;
             }
 
             try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
@@ -206,9 +220,11 @@ public class RentalService {
                     ));
                 }
                 LOGGER.info("Saved " + allRentals.size() + " rentals to: " + rentalsFilePath);
+                return true;
             }
         } catch (IOException e) {
             LOGGER.log(Level.SEVERE, "Error saving rentals to file: " + rentalsFilePath, e);
+            return false;
         }
     }
 
