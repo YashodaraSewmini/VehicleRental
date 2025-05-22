@@ -328,12 +328,6 @@ public class RentalServlet extends HttpServlet {
         }
 
         List<Rental> rentals = rentalService.getRentalsByUserId(guestId);
-        rentals.sort((r1, r2) -> {
-            if (r1.isActive() != r2.isActive()) {
-                return r2.isActive() ? 1 : -1;
-            }
-            return r2.getStartDate().compareTo(r1.getStartDate());
-        });
 
         if (rentals.isEmpty()) {
             request.setAttribute("message", "You don't have any rentals yet.");
@@ -445,7 +439,6 @@ public class RentalServlet extends HttpServlet {
     private void showWaitlist(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String status = request.getParameter("status");
-        String sort = request.getParameter("sort");
         String guestId = getGuestId(request, response);
         List<WaitlistRequest> waitlistRequests = waitlistService.getWaitlistByGuestId(guestId);
 
@@ -453,18 +446,6 @@ public class RentalServlet extends HttpServlet {
             waitlistRequests = waitlistRequests.stream()
                     .filter(req -> req.getStatus().equals(status))
                     .collect(Collectors.toList());
-        }
-
-        if (sort != null) {
-            if (sort.equals("date")) {
-                waitlistRequests.sort((r1, r2) -> r2.getRequestDate().compareTo(r1.getRequestDate()));
-            } else if (sort.equals("vehicle")) {
-                waitlistRequests.sort((r1, r2) -> {
-                    Vehicle v1 = vehicleService.getVehicleById(r1.getVehicleId());
-                    Vehicle v2 = vehicleService.getVehicleById(r2.getVehicleId());
-                    return (v1.getMake() + v1.getModel()).compareTo(v2.getMake() + v2.getModel());
-                });
-            }
         }
 
         for (WaitlistRequest waitlistRequest : waitlistRequests) {
