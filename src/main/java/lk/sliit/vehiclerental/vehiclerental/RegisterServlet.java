@@ -18,9 +18,9 @@ public class RegisterServlet extends HttpServlet {
 
         User user;
         if ("vehicleOwner".equalsIgnoreCase(role)) {
-            user = new vehicleOwner(id, name, email, password, phone);
+            user = new vehicleOwner(id, name, email, password, phone,role);
         } else {
-            user = new Passenger(id, name, email, password, phone);
+            user = new Passenger(id, name, email, password, phone,role);
         }
 
         UserDAO.register(user);

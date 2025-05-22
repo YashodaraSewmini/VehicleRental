@@ -22,8 +22,8 @@
   <ul class="nav-links">
     <li><a href="userDashboard.jsp" class="active">Dashboard</a></li>
     <li><a href="viewBookings.jsp">My Bookings</a></li>
-    <li><a href="editProfile.jsp">Profile</a></li>
-    <li><a href="logout.jsp">Logout</a></li>
+    <li><a href="profile.jsp">Profile</a></li>
+    <li><a href="logout">Logout</a></li>
   </ul>
 </nav>
 
@@ -53,7 +53,7 @@
       <i class="fas fa-user-edit"></i>
       <h3>Edit Profile</h3>
       <p>Update your personal information.</p>
-      <a href="editProfile.jsp">Edit Profile →</a>
+      <a href="profile.jsp">Edit Profile →</a>
     </div>
 
     <div class="card">

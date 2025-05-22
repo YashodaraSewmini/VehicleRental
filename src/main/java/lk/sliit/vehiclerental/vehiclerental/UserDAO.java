@@ -4,7 +4,7 @@ import java.io.*;
 import java.util.*;
 
 public class UserDAO {
-    private static final String FILE_PATH = "C:\\Users\\dell\\IdeaProjects\\VehicleRental\\src\\main\\webapp\\WEB-INF\\users.txt";
+    private static final String FILE_PATH = "C:\\Users\\dell\\IdeaProjects\\VehicleRental\\src\\main\\resources\\users.txt";
     private static Map<String, User> users = new HashMap<>();
 
     // Load users when class loads
@@ -43,7 +43,7 @@ public class UserDAO {
     private static void saveToFile() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_PATH))) {
             for (User user : users.values()) {
-                String role = user instanceof vehicleOwner ? "vehicleOwner" : "Passenger";
+                String role = user.getRole();
                 writer.write(user.getId() + "," + user.getName() + "," + user.getEmail() + "," + user.getPassword() + "," + user.getPhone() + "," + role);
                 writer.newLine();
             }
@@ -69,10 +69,16 @@ public class UserDAO {
                     String role = parts[5];
 
                     User user;
-                    if (role.equalsIgnoreCase("vehicleOwner")) {
-                        user = new vehicleOwner(id, name, email, password, phone);
-                    } else {
-                        user = new Passenger(id, name, email, password, phone);
+                    switch (role.toLowerCase()) {
+                        case "vehicleowner":
+                            user = new vehicleOwner(id, name, email, password, phone, role);
+                            break;
+                        case "admin":
+                            user = new Admin(id, name, email, password, phone, role);
+                            break;
+                        default:
+                            user = new Passenger(id, name, email, password, phone, role);
+                            break;
                     }
 
                     users.put(id, user);

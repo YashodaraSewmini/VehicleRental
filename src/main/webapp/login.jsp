@@ -18,7 +18,7 @@
 <div class="login-container">
     <div class="login-box">
         <h2>Welcome Back</h2>
-        <form method="post" action="login">
+        <form method="post" action="LoginServlet">
             <label for="email">Email:</label>
             <input type="email" name="email" id="email" required>
 
