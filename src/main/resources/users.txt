@@ -1,0 +1,9 @@
+4bb9f6f6-f5c9-4bc5-8d65-94971dd006ac,shakya ,sha@h.com,1,1234,Passenger
+3214dd37-6deb-40fa-ba94-4792ca31830b,pathum,pa@g.com,5,0779943260,passenger
+7cfa28bd-7b7d-4a71-bcd6-908c46ec1b7e,desilva,de@my.com,1,456,admin
+f40a6bb5-8f22-4031-8de0-18666e47f8da,yashoara,des@g.com,12,0701775180,vehicleOwner
+0ebf8a6f-0227-4c26-a856-adc4d9163578,senehas,se@gmail.com,123,0706556789,vehicleOwner
+7cfa28bd-7b7d-4a71-bbd6-908c46ec1b7d,Sewmini,yas@g.com,123,456,admin
+5fa93fa9-0e2c-427d-95b6-fcd9c97d6cfd,s,p@g.com,1,sddd,Passenger
+9a5b16f6-ad5a-47b6-b0ea-e82cb4a84d4c,Test Na12,test@gmail.com,1qaz2wsx,0769410001,passenger
+2fbf33a1-0034-41f2-888e-14b26cd156af,yashoara,y@g.com,1,0112456789,vehicleOwner
